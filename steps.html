@@ -1037,6 +1037,13 @@ body:before,.bg-pattern,.grain{opacity:.12!important}
 input,textarea{background:#fff!important;color:#211a35!important;border:1px solid #dcd2fb!important}
 @media(max-width:520px){body{padding:14px!important}.container{width:100%!important}.card,.bypass-box{border-radius:20px!important}}
 
+
+/* LOGO: PERFECT CIRCLE */
+.nav-logo{border-radius:50%!important;overflow:hidden!important;aspect-ratio:1/1!important;object-fit:cover!important}
+/* SMALL SILENT CONTINUE LINK */
+.sound-skip{display:block;margin:10px auto 0;padding:4px 8px;border:0;background:transparent;color:#8065c9;font-size:11px;font-weight:600;letter-spacing:.15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.82}
+.sound-skip:hover{opacity:1;color:#6844d4}
+
 </style>
 </head>
 
@@ -1068,6 +1075,7 @@ input,textarea{background:#fff!important;color:#211a35!important;border:1px soli
         <button class="prompt-btn" id="enableSoundBtn" type="button">
             Enable Music
         </button>
+        <button class="sound-skip" id="continueSilentBtn" type="button">Continue Without Sound</button>
     </div>
 </div>
 
@@ -1306,6 +1314,7 @@ const BGMusic = (function () {
     const muteToggle = document.getElementById('muteToggle');
     const soundPrompt = document.getElementById('soundPrompt');
     const enableBtn = document.getElementById('enableSoundBtn');
+    const silentBtn = document.getElementById('continueSilentBtn');
 
     if (!audio) return { fadeOut: () => {} };
 
@@ -1313,6 +1322,7 @@ const BGMusic = (function () {
     audio.loop = true;
     let isMuted = false;
     let isUnlocked = false;
+    let soundChoiceMade = false;
 
     function tryPlay() {
         audio.play().then(() => {
@@ -1333,7 +1343,7 @@ const BGMusic = (function () {
     setTimeout(tryPlay, 300);
 
     function unlock() {
-        if (isUnlocked) return;
+        if (isUnlocked || soundChoiceMade) return;
         audio.muted = false;
         tryPlay();
         document.removeEventListener('touchstart', unlock);
@@ -1347,9 +1357,21 @@ const BGMusic = (function () {
 
     if (enableBtn) {
         enableBtn.addEventListener('click', () => {
+            soundChoiceMade = true;
             audio.muted = false;
             audio.volume = 0.3;
             tryPlay();
+        });
+    }
+
+    if (silentBtn) {
+        silentBtn.addEventListener('click', () => {
+            soundChoiceMade = true;
+            isUnlocked = true;
+            audio.pause();
+            audio.currentTime = 0;
+            if (soundPrompt) soundPrompt.classList.remove('show');
+            if (muteToggle) muteToggle.classList.remove('show');
         });
     }
 
